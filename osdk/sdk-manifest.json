@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-credits-contracts-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiCreditsContracts",
+  "ontologySha256": "117fecfbd62caab20ce7027bd238bb671e333fcebb67444f05b966b5d0a5eb6d",
+  "ontologyMetadataSha256": "9b6a1560dd3fbeffe7cbe57a1b02a89802e584269d5876ac78b259d56eb63ad2",
+  "sdkTreeSha256": "28777102ce926d45d5592236bb88ec9aa958cfe4a03c18c8f9a977211bd70418",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "f16ccfe27009e86680a6834e50d927cef2129587ce800451fa112981f7f80170"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "b292cbaf737dcb274ffa2a81a83981bc6cccd2a36c4eb575b3067536aaf1dc43"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "00bfbac39ee0f34d1fadcc415e3070321cd90d3e2ed86daa93d1033cd411b264"
+    },
+    {
+      "path": "sdk/ontology/actions/activateWrappedEnBridge.ts",
+      "sha256": "d4868f9fd0e812e2e3e72d89ab4e6d67a77d52370192a5dbc3e1e94386ecfeb5"
+    },
+    {
+      "path": "sdk/ontology/actions/computeValueflowProjection.ts",
+      "sha256": "2e0ab8eb2f1fe9e64e574fed87d96331ef5065327dc4aacfe6b89a940bcababb"
+    },
+    {
+      "path": "sdk/ontology/actions/createSignedTransfer.ts",
+      "sha256": "52e304fa3fff5d57185764a274a5616323c2413a7e204201d55a9f0d275e92fb"
+    },
+    {
+      "path": "sdk/ontology/actions/recordSettlementCheckpoint.ts",
+      "sha256": "4ba08bc652579d5fa28a3ea18f3c854f893d6dbf6ac46336e6d2a2333cac3bc0"
+    },
+    {
+      "path": "sdk/ontology/actions/registerParticipantIdentity.ts",
+      "sha256": "9f6d09a89543306f08b98e0f18c3a42f839f8a3d1dd67f02aef8a365a2f60700"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "6de3a668ce95435eba09acd47ed51f6259f67a983a613a7834c8f5fa838b8d9b"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "25978bf960e75838bb9f7357e91d39f883ea20797b5693252e6062debef389ca"
+    },
+    {
+      "path": "sdk/ontology/objects/CreditParticipant.ts",
+      "sha256": "cb85ce2ba0663b142fb471f90f63e78ad0e1b7bb035cd363a3763d715523b352"
+    },
+    {
+      "path": "sdk/ontology/objects/EnAccountingUnit.ts",
+      "sha256": "ef07dc0f26d288d31fac2a173125548ba77eb1ac4c8c812d47bb5750817c48fe"
+    },
+    {
+      "path": "sdk/ontology/objects/SettlementCheckpoint.ts",
+      "sha256": "5194dc53b27447834ca464833ef26e33c82bf01048825c1a5162c5e3d9f709e5"
+    },
+    {
+      "path": "sdk/ontology/objects/SignedTransferEvent.ts",
+      "sha256": "85b1261f912b1512f477c77408aa1c37e49fece5e8b7dcef762a1aeaa1ad9ba4"
+    },
+    {
+      "path": "sdk/ontology/objects/ValueflowProjection.ts",
+      "sha256": "73f7db3320fa5f96fdcb58cffafd33aec9de19b0825e444463f84083a763eddb"
+    },
+    {
+      "path": "sdk/ontology/objects/WrappedEnBridgeAccount.ts",
+      "sha256": "fce9f225a15d048adbc095075ced55e2b2d98f174aadac31eb455892a6cc2891"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
