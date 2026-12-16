@@ -2,7 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { CreditParticipant } from './CreditParticipant.js';
-import type { ValueflowProjection } from './ValueflowProjection.js';
+import type { EnAccountingUnit } from './EnAccountingUnit.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,26 +18,34 @@ import type {
 
 export namespace SignedTransferEvent {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'enAmount'
-    | 'endorsementCount'
     | 'entityId'
-    | 'eventNonce'
     | 'executionMode'
     | 'governanceStatus'
-    | 'receiverDid'
-    | 'senderDid'
-    | 'signatureTimestamp'
+    | 'ontologyVerificationState'
+    | 'receiverParticipantId'
+    | 'repositoryAnchorId'
+    | 'senderParticipantId'
+    | 'signatureDigest'
+    | 'signedTimestamp'
+    | 'transferAmount'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
+    readonly enUnits: EnAccountingUnit.ObjectSet;
     readonly participant: $SingleLinkAccessor<CreditParticipant>;
-    readonly valueflowProjections: ValueflowProjection.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -53,27 +61,9 @@ export namespace SignedTransferEvent {
     /**
      *   property status: active
      *
-     *   display name: 'EnAmount'
-     */
-    readonly enAmount: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EndorsementCount'
-     */
-    readonly endorsementCount: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EntityId'
      */
     readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
-     *   display name: 'EventNonce'
-     */
-    readonly eventNonce: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -89,21 +79,45 @@ export namespace SignedTransferEvent {
     /**
      *   property status: active
      *
-     *   display name: 'ReceiverDid'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly receiverDid: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SenderDid'
+     *   display name: 'ReceiverParticipantId'
      */
-    readonly senderDid: $PropType['string'] | undefined;
+    readonly receiverParticipantId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SignatureTimestamp'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly signatureTimestamp: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SenderParticipantId'
+     */
+    readonly senderParticipantId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SignatureDigest'
+     */
+    readonly signatureDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SignedTimestamp'
+     */
+    readonly signedTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TransferAmount'
+     */
+    readonly transferAmount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -146,7 +160,7 @@ export interface SignedTransferEvent extends $ObjectTypeDefinition {
     strictProps: SignedTransferEvent.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SignedTransferEvent';
-    description: 'A cryptographically signed event representing a bilateral EN transfer; both parties sign the same event and (DID, nonce) can be consumed only once.';
+    description: 'A cryptographically signed bilateral transfer record that creates an equal debit and credit between two participants, preserving the zero-net-supply constitutional invariant.';
     displayName: 'Signed Transfer Event';
     icon: {
       type: 'blueprint';
@@ -155,19 +169,25 @@ export interface SignedTransferEvent extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      enUnits: $ObjectMetadata.Link<EnAccountingUnit, true>;
       participant: $ObjectMetadata.Link<CreditParticipant, false>;
-      valueflowProjections: $ObjectMetadata.Link<ValueflowProjection, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -183,27 +203,9 @@ export interface SignedTransferEvent extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EnAmount'
-       */
-      enAmount: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EndorsementCount'
-       */
-      endorsementCount: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EntityId'
        */
       entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EventNonce'
-       */
-      eventNonce: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -219,21 +221,45 @@ export interface SignedTransferEvent extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ReceiverDid'
+       *   display name: 'OntologyVerificationState'
        */
-      receiverDid: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SenderDid'
+       *   display name: 'ReceiverParticipantId'
        */
-      senderDid: $PropertyDef<'string', 'nullable', 'single'>;
+      receiverParticipantId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SignatureTimestamp'
+       *   display name: 'RepositoryAnchorId'
        */
-      signatureTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SenderParticipantId'
+       */
+      senderParticipantId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SignatureDigest'
+       */
+      signatureDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SignedTimestamp'
+       */
+      signedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TransferAmount'
+       */
+      transferAmount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *

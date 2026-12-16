@@ -1,0 +1,48 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-credits-contracts
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.engicreditscontracts.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-credits-contracts")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 6)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 6607)
+    (:md/sha256 "daa776c7c14d3a776c615d6d2d58bc9d441de3f6c4540bb35821bbde5dd01f28"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "MIGRATION-TODO.md")
+    (:md/role :doc)
+    (:md/bytes 4767)
+    (:md/sha256 "8c0ef19d0b57171dd7ca5be8a4cea241a8bab6a9d276c870845e1124c83c4a96"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "PROTOCOL.md")
+    (:md/role :doc)
+    (:md/bytes 8073)
+    (:md/sha256 "08a5a321374b9d4683eb60d38ce0cb4433e3fc332731cde16813001ac272668d"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 8591)
+    (:md/sha256 "febb11c87f78bc9e8a9d9005390d44d019b6664873bb2895084902530e58249f"))
+
+  (instance :gov/DocumentationArtifact :md/doc-5
+    (:md/path "docs/260830-chain-independent-settlement.md")
+    (:md/role :doc)
+    (:md/bytes 4988)
+    (:md/sha256 "2baa14d5d43563f506f85191467fbd7d536487dee26a9c827b4d0410ba25ba2d"))
+
+  (instance :gov/DocumentationArtifact :md/doc-6
+    (:md/path "docs/260830-engi-wen-fevm-bridge.md")
+    (:md/role :doc)
+    (:md/bytes 8094)
+    (:md/sha256 "1c73957abe0adc8ba1933f94a2ec297315172b6f2754499d985cab08f0e8e334"))
+
+)

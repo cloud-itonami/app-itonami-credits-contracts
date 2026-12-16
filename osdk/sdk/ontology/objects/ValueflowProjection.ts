@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { SignedTransferEvent } from './SignedTransferEvent.js';
+import type { SettlementCheckpoint } from './SettlementCheckpoint.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,23 +17,33 @@ import type {
 
 export namespace ValueflowProjection {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'flowType'
+    | 'flowCategory'
     | 'governanceStatus'
-    | 'immutableFlag'
-    | 'projectedTimestamp'
-    | 'sourceEventId'
+    | 'ontologyVerificationState'
+    | 'projectedFlowAmount'
+    | 'projectionIsReadonly'
+    | 'projectionSourceId'
+    | 'projectionTimestamp'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly sourceEvent: $SingleLinkAccessor<SignedTransferEvent>;
+    readonly sourceCheckpoint: $SingleLinkAccessor<SettlementCheckpoint>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -61,9 +71,9 @@ export namespace ValueflowProjection {
     /**
      *   property status: active
      *
-     *   display name: 'FlowType'
+     *   display name: 'FlowCategory'
      */
-    readonly flowType: $PropType['string'] | undefined;
+    readonly flowCategory: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -73,21 +83,39 @@ export namespace ValueflowProjection {
     /**
      *   property status: active
      *
-     *   display name: 'ImmutableFlag'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly immutableFlag: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ProjectedTimestamp'
+     *   display name: 'ProjectedFlowAmount'
      */
-    readonly projectedTimestamp: $PropType['timestamp'] | undefined;
+    readonly projectedFlowAmount: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceEventId'
+     *   display name: 'ProjectionIsReadonly'
      */
-    readonly sourceEventId: $PropType['string'] | undefined;
+    readonly projectionIsReadonly: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ProjectionSourceId'
+     */
+    readonly projectionSourceId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ProjectionTimestamp'
+     */
+    readonly projectionTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +158,7 @@ export interface ValueflowProjection extends $ObjectTypeDefinition {
     strictProps: ValueflowProjection.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ValueflowProjection';
-    description: 'A read-only projection of ENGI events into the Valueflows action behaviour table; projection is not admission and does not alter the constitutional boundary.';
+    description: 'A read-only projection of ENGI valueflows derived from the ws-valueflo-vocabulary action behaviour table. Projection is not admission and does not alter the constitutional boundary';
     displayName: 'Valueflow Projection';
     icon: {
       type: 'blueprint';
@@ -139,18 +167,24 @@ export interface ValueflowProjection extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      sourceEvent: $ObjectMetadata.Link<SignedTransferEvent, false>;
+      sourceCheckpoint: $ObjectMetadata.Link<SettlementCheckpoint, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -178,9 +212,9 @@ export interface ValueflowProjection extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FlowType'
+       *   display name: 'FlowCategory'
        */
-      flowType: $PropertyDef<'string', 'nullable', 'single'>;
+      flowCategory: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,21 +224,39 @@ export interface ValueflowProjection extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ImmutableFlag'
+       *   display name: 'OntologyVerificationState'
        */
-      immutableFlag: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProjectedTimestamp'
+       *   display name: 'ProjectedFlowAmount'
        */
-      projectedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      projectedFlowAmount: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceEventId'
+       *   display name: 'ProjectionIsReadonly'
        */
-      sourceEventId: $PropertyDef<'string', 'nullable', 'single'>;
+      projectionIsReadonly: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ProjectionSourceId'
+       */
+      projectionSourceId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ProjectionTimestamp'
+       */
+      projectionTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

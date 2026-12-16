@@ -1,8 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { SettlementCheckpoint } from './SettlementCheckpoint.js';
 import type { EnAccountingUnit } from './EnAccountingUnit.js';
+import type { CreditParticipant } from './CreditParticipant.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,43 +18,46 @@ import type {
 
 export namespace WrappedEnBridgeAccount {
   export type PropertyKeys =
-    | 'activationTimestamp'
-    | 'bridgeAccountDid'
-    | 'bridgeThresholdCommitteeHash'
+    | 'bridgeAddress'
+    | 'bridgeCommitteeThreshold'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
-    | 'erc20TokenAddress'
+    | 'erc20TotalSupply'
     | 'executionMode'
     | 'governanceStatus'
-    | 'totalWrappedEn'
+    | 'lastBridgeSyncTimestamp'
+    | 'lockedEnBalance'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly checkpoint: $SingleLinkAccessor<SettlementCheckpoint>;
-    readonly enReserveUnits: EnAccountingUnit.ObjectSet;
+    readonly attestingParticipant: $SingleLinkAccessor<CreditParticipant>;
+    readonly lockedEnUnits: EnAccountingUnit.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ActivationTimestamp'
+     *   display name: 'BridgeAddress'
      */
-    readonly activationTimestamp: $PropType['timestamp'] | undefined;
+    readonly bridgeAddress: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'BridgeAccountDid'
+     *   display name: 'BridgeCommitteeThreshold'
      */
-    readonly bridgeAccountDid: $PropType['string'] | undefined;
+    readonly bridgeCommitteeThreshold: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'BridgeThresholdCommitteeHash'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly bridgeThresholdCommitteeHash: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -76,9 +79,9 @@ export namespace WrappedEnBridgeAccount {
     /**
      *   property status: active
      *
-     *   display name: 'Erc20TokenAddress'
+     *   display name: 'Erc20TotalSupply'
      */
-    readonly erc20TokenAddress: $PropType['string'] | undefined;
+    readonly erc20TotalSupply: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -94,9 +97,27 @@ export namespace WrappedEnBridgeAccount {
     /**
      *   property status: active
      *
-     *   display name: 'TotalWrappedEn'
+     *   display name: 'LastBridgeSyncTimestamp'
      */
-    readonly totalWrappedEn: $PropType['integer'] | undefined;
+    readonly lastBridgeSyncTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'LockedEnBalance'
+     */
+    readonly lockedEnBalance: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +160,7 @@ export interface WrappedEnBridgeAccount extends $ObjectTypeDefinition {
     strictProps: WrappedEnBridgeAccount.StrictProps;
     requiredProps: 'entityId';
     apiName: 'WrappedEnBridgeAccount';
-    description: 'A dedicated ENGI bridge account holding positive EN locked for the WrappedEN ERC-20 representation; cannot represent negative balances or mint past reported locked-EN reserve.';
+    description: 'A dedicated ENGI bridge account holding positive EN locked for the WrappedEN ERC-20 representation on FEVM/EVM. Deposit and withdrawal attestations require an independent bridge th';
     displayName: 'WrappedEN Bridge Account';
     icon: {
       type: 'blueprint';
@@ -148,14 +169,14 @@ export interface WrappedEnBridgeAccount extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      checkpoint: $ObjectMetadata.Link<SettlementCheckpoint, false>;
-      enReserveUnits: $ObjectMetadata.Link<EnAccountingUnit, true>;
+      attestingParticipant: $ObjectMetadata.Link<CreditParticipant, false>;
+      lockedEnUnits: $ObjectMetadata.Link<EnAccountingUnit, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,21 +185,21 @@ export interface WrappedEnBridgeAccount extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ActivationTimestamp'
+       *   display name: 'BridgeAddress'
        */
-      activationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      bridgeAddress: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'BridgeAccountDid'
+       *   display name: 'BridgeCommitteeThreshold'
        */
-      bridgeAccountDid: $PropertyDef<'string', 'nullable', 'single'>;
+      bridgeCommitteeThreshold: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'BridgeThresholdCommitteeHash'
+       *   display name: 'CanonicalTargetId'
        */
-      bridgeThresholdCommitteeHash: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,9 +221,9 @@ export interface WrappedEnBridgeAccount extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Erc20TokenAddress'
+       *   display name: 'Erc20TotalSupply'
        */
-      erc20TokenAddress: $PropertyDef<'string', 'nullable', 'single'>;
+      erc20TotalSupply: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -218,9 +239,27 @@ export interface WrappedEnBridgeAccount extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'TotalWrappedEn'
+       *   display name: 'LastBridgeSyncTimestamp'
        */
-      totalWrappedEn: $PropertyDef<'integer', 'nullable', 'single'>;
+      lastBridgeSyncTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'LockedEnBalance'
+       */
+      lockedEnBalance: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

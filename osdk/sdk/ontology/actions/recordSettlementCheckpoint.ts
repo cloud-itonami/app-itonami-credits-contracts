@@ -11,17 +11,29 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace recordSettlementCheckpoint {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    checkpointNonce: {
-      displayName: 'CheckpointNonce';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    checkpointHeight: {
+      displayName: 'CheckpointHeight';
       multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'integer';
     };
     checkpointTimestamp: {
       displayName: 'CheckpointTimestamp';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
+    };
+    checkpointVerified: {
+      displayName: 'CheckpointVerified';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -53,14 +65,26 @@ export namespace recordSettlementCheckpoint {
       nullable: false;
       type: 'string';
     };
-    reserveThresholdCommitteeHash: {
-      displayName: 'ReserveThresholdCommitteeHash';
+    lockedReserveTotal: {
+      displayName: 'LockedReserveTotal';
       multiplicity: false;
       nullable: false;
+      type: 'integer';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
-    totalLockedEn: {
-      displayName: 'TotalLockedEn';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    totalEnCirculation: {
+      displayName: 'TotalEnCirculation';
       multiplicity: false;
       nullable: false;
       type: 'integer';
@@ -77,21 +101,19 @@ export namespace recordSettlementCheckpoint {
       nullable: false;
       type: 'string';
     };
-    verificationStatus: {
-      displayName: 'VerificationStatus';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
   };
 
   /**
-   * Record an independently reported reserve checkpoint requiring a disjoint reserve threshold committee.
+   * Records an immutable settlement checkpoint at a given block height, capturing total EN circulation and locked reserve state for audit and replay verification.
    */
   export interface Params {
-    readonly checkpointNonce: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly checkpointHeight: ActionParam.PrimitiveType<'integer'>;
 
     readonly checkpointTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly checkpointVerified?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -103,21 +125,23 @@ export namespace recordSettlementCheckpoint {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly reserveThresholdCommitteeHash: ActionParam.PrimitiveType<'string'>;
+    readonly lockedReserveTotal: ActionParam.PrimitiveType<'integer'>;
 
-    readonly totalLockedEn: ActionParam.PrimitiveType<'integer'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly totalEnCirculation: ActionParam.PrimitiveType<'integer'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
-
-    readonly verificationStatus?: ActionParam.PrimitiveType<'boolean'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Record an independently reported reserve checkpoint requiring a disjoint reserve threshold committee.
+     * Records an immutable settlement checkpoint at a given block height, capturing total EN circulation and locked reserve state for audit and replay verification.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: recordSettlementCheckpoint.Params,
@@ -132,29 +156,32 @@ export namespace recordSettlementCheckpoint {
 }
 
 /**
- * Record an independently reported reserve checkpoint requiring a disjoint reserve threshold committee.
+ * Records an immutable settlement checkpoint at a given block height, capturing total EN circulation and locked reserve state for audit and replay verification.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} checkpointNonce
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"integer">} checkpointHeight
  * @param {ActionParam.PrimitiveType<"timestamp">} [checkpointTimestamp]
+ * @param {ActionParam.PrimitiveType<"boolean">} [checkpointVerified]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} reserveThresholdCommitteeHash
- * @param {ActionParam.PrimitiveType<"integer">} totalLockedEn
+ * @param {ActionParam.PrimitiveType<"integer">} lockedReserveTotal
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} totalEnCirculation
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"boolean">} [verificationStatus]
  */
 export interface recordSettlementCheckpoint extends ActionDefinition<recordSettlementCheckpoint.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'recordSettlementCheckpoint';
-    description: 'Record an independently reported reserve checkpoint requiring a disjoint reserve threshold committee.';
+    description: 'Records an immutable settlement checkpoint at a given block height, capturing total EN circulation and locked reserve state for audit and replay verification.';
     displayName: 'Record Settlement Checkpoint';
     modifiedEntities: {
       SettlementCheckpoint: {

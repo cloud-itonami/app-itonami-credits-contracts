@@ -2,115 +2,141 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology cloud.itonami.engicreditsubstrate.ontology
+(ontology cloud.itonami.engicreditscontracts.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-credits-contracts")
-  (:iri-base "https://itonami.cloud/ns/engi-credit-substrate#")
+  (:iri-base "https://itonami.cloud/ns/engi-credits-contracts#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :engi-credit-substrate/CreditParticipant
+  (class :engi-credits-contracts/CreditParticipant
     (:extends [:kotoba/Resource])
-    (:implements [:engi-credit-substrate/DomainGovernedArtifact])
-    (:primary-key :engi-credit-substrate/entityId)
-    (:required [:engi-credit-substrate/entityId :engi-credit-substrate/didIdentifier :engi-credit-substrate/webauthnCredentialHash :engi-credit-substrate/enrollmentTimestamp :engi-credit-substrate/activeStatus])
-    (:invariant "No privileged mint key, treasury mint, admin balance edit, freeze, or blocklist exists; a normal transfer creates an equal debit and credit")
-    (:meaning "Invariant enforcer"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :engi-credits-contracts/entityId)
+    (:required [:engi-credits-contracts/entityId :engi-credits-contracts/didIdentifier :engi-credits-contracts/webauthnCredentialHash :engi-credits-contracts/registrationTimestamp :engi-credits-contracts/identityActive :engi-credits-contracts/participantRole])
+    (:invariant "sum(all EnAccountingUnit.unitAmount) == 0 at all times; no privileged mint key, treasury mint, admin balance edit, freeze, or blocklist exis")
+    (:meaning "Constitutional invariant enforcing that every transfer creates an equal debit and credit, keeping net EN supply at zero."))
 
-  (class :engi-credit-substrate/EnAccountingUnit
+  (class :engi-credits-contracts/EnAccountingUnit
     (:extends [:kotoba/Resource])
-    (:implements [:engi-credit-substrate/DomainGovernedArtifact])
-    (:primary-key :engi-credit-substrate/entityId)
-    (:required [:engi-credit-substrate/entityId :engi-credit-substrate/enBalance :engi-credit-substrate/netSupplyDelta :engi-credit-substrate/creationTimestamp :engi-credit-substrate/lockedReserveAmount])
-    (:invariant "The (DID, nonce) pair can be consumed exactly once; any replay attempt must be rejected.")
-    (:meaning "Nonce uniqueness validator"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :engi-credits-contracts/entityId)
+    (:required [:engi-credits-contracts/entityId :engi-credits-contracts/unitAmount :engi-credits-contracts/originatingTransferId :engi-credits-contracts/lockedReserveAmount :engi-credits-contracts/lastUpdatedTimestamp :engi-credits-contracts/supplyNeutral])
+    (:invariant "Bridge threshold committee members must be disjoint from the reserve threshold committee; no single participant may hold both roles.")
+    (:meaning "Independent committee of CreditParticipants required to attest WrappedEN bridge deposits and withdrawals."))
 
-  (class :engi-credit-substrate/SignedTransferEvent
+  (class :engi-credits-contracts/SignedTransferEvent
     (:extends [:kotoba/Resource])
-    (:implements [:engi-credit-substrate/DomainGovernedArtifact])
-    (:primary-key :engi-credit-substrate/entityId)
-    (:required [:engi-credit-substrate/entityId :engi-credit-substrate/eventNonce :engi-credit-substrate/senderDid :engi-credit-substrate/receiverDid :engi-credit-substrate/enAmount :engi-credit-substrate/signatureTimestamp :engi-credit-substrate/endorsementCount])
-    (:invariant "WrappedEN cannot mint past an independently reported locked-EN reserve; deposit and withdrawal attestations require an independent bridge th")
-    (:meaning "Reserve threshold committee checker"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :engi-credits-contracts/entityId)
+    (:required [:engi-credits-contracts/entityId :engi-credits-contracts/senderParticipantId :engi-credits-contracts/receiverParticipantId :engi-credits-contracts/transferAmount :engi-credits-contracts/signatureDigest :engi-credits-contracts/signedTimestamp])
+    (:invariant "ValueflowProjection.projectionIsReadonly must always be true; projection is not admission and cannot alter the constitutional boundary.")
+    (:meaning "Separation between read-only valueflow projections and state-admitting kernel operations."))
 
-  (class :engi-credit-substrate/ValueflowProjection
+  (class :engi-credits-contracts/SettlementCheckpoint
     (:extends [:kotoba/Resource])
-    (:implements [:engi-credit-substrate/DomainGovernedArtifact])
-    (:primary-key :engi-credit-substrate/entityId)
-    (:required [:engi-credit-substrate/entityId :engi-credit-substrate/flowType :engi-credit-substrate/sourceEventId :engi-credit-substrate/projectedTimestamp :engi-credit-substrate/immutableFlag])
-    (:invariant "Valueflow projections are read-only and never admit; the kernel constitutional boundary is untouched by projection.")
-    (:meaning "Read-only projection boundary"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :engi-credits-contracts/entityId)
+    (:required [:engi-credits-contracts/entityId :engi-credits-contracts/checkpointHeight :engi-credits-contracts/totalEnCirculation :engi-credits-contracts/lockedReserveTotal :engi-credits-contracts/checkpointTimestamp :engi-credits-contracts/checkpointVerified])
+    (:invariant "WrappedEnBridgeAccount.erc20TotalSupply <= WrappedEnBridgeAccount.lockedEnBalance at all times; no negative balances can be represented.")
+    (:meaning "Ensures WrappedEN ERC-20 tokens cannot be minted past an independently reported locked-EN reserve."))
 
-  (class :engi-credit-substrate/SettlementCheckpoint
+  (class :engi-credits-contracts/ValueflowProjection
     (:extends [:kotoba/Resource])
-    (:implements [:engi-credit-substrate/DomainGovernedArtifact])
-    (:primary-key :engi-credit-substrate/entityId)
-    (:required [:engi-credit-substrate/entityId :engi-credit-substrate/checkpointNonce :engi-credit-substrate/reserveThresholdCommitteeHash :engi-credit-substrate/totalLockedEn :engi-credit-substrate/checkpointTimestamp :engi-credit-substrate/verificationStatus])
-    (:invariant "The WrappedEN bridge account cannot represent negative balances; EN is only created when a real exchange is signed by both sides.")
-    (:meaning "Negative balance prevention"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :engi-credits-contracts/entityId)
+    (:required [:engi-credits-contracts/entityId :engi-credits-contracts/projectionSourceId :engi-credits-contracts/projectedFlowAmount :engi-credits-contracts/flowCategory :engi-credits-contracts/projectionTimestamp :engi-credits-contracts/projectionIsReadonly])
+    (:invariant "SignedTransferEvent.signatureDigest must be a valid SHA-256 digest of both sender and receiver signatures; unsigned transfers are rejected.")
+    (:meaning "Cryptographic binding requiring both parties to sign a transfer before EN is created."))
 
-  (class :engi-credit-substrate/WrappedEnBridgeAccount
+  (class :engi-credits-contracts/WrappedEnBridgeAccount
     (:extends [:kotoba/Resource])
-    (:implements [:engi-credit-substrate/DomainGovernedArtifact])
-    (:primary-key :engi-credit-substrate/entityId)
-    (:required [:engi-credit-substrate/entityId :engi-credit-substrate/bridgeAccountDid :engi-credit-substrate/erc20TokenAddress :engi-credit-substrate/bridgeThresholdCommitteeHash :engi-credit-substrate/totalWrappedEn :engi-credit-substrate/activationTimestamp])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :engi-credits-contracts/entityId)
+    (:required [:engi-credits-contracts/entityId :engi-credits-contracts/bridgeAddress :engi-credits-contracts/lockedEnBalance :engi-credits-contracts/erc20TotalSupply :engi-credits-contracts/bridgeCommitteeThreshold :engi-credits-contracts/lastBridgeSyncTimestamp])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A dedicated ENGI bridge account holding positive EN locked for the WrappedEN ERC-20 representation; cannot represent negative balances or mint past reported locked-EN reserve."))
+    (:meaning "A dedicated ENGI bridge account holding positive EN locked for the WrappedEN ERC-20 representation on FEVM/EVM. Deposit and withdrawal attestations require an independent bridge th"))
 
-  (relation :engi-credit-substrate/participantTransferEvents
-    (:from :engi-credit-substrate/CreditParticipant)
-    (:to :engi-credit-substrate/SignedTransferEvent)
-    (:foreign-key :engi-credit-substrate/entityId))
+  (relation :engi-credits-contracts/participantTransferEvents
+    (:from :engi-credits-contracts/CreditParticipant)
+    (:to :engi-credits-contracts/SignedTransferEvent)
+    (:foreign-key :engi-credits-contracts/entityId))
 
-  (relation :engi-credit-substrate/transferValueflowProjections
-    (:from :engi-credit-substrate/SignedTransferEvent)
-    (:to :engi-credit-substrate/ValueflowProjection)
-    (:foreign-key :engi-credit-substrate/entityId))
+  (relation :engi-credits-contracts/transferEnUnits
+    (:from :engi-credits-contracts/SignedTransferEvent)
+    (:to :engi-credits-contracts/EnAccountingUnit)
+    (:foreign-key :engi-credits-contracts/entityId))
 
-  (relation :engi-credit-substrate/participantEnUnits
-    (:from :engi-credit-substrate/CreditParticipant)
-    (:to :engi-credit-substrate/EnAccountingUnit)
-    (:foreign-key :engi-credit-substrate/entityId))
+  (relation :engi-credits-contracts/checkpointSettlementRecords
+    (:from :engi-credits-contracts/SettlementCheckpoint)
+    (:to :engi-credits-contracts/ValueflowProjection)
+    (:foreign-key :engi-credits-contracts/entityId))
 
-  (relation :engi-credit-substrate/checkpointBridgeAccounts
-    (:from :engi-credit-substrate/SettlementCheckpoint)
-    (:to :engi-credit-substrate/WrappedEnBridgeAccount)
-    (:foreign-key :engi-credit-substrate/entityId))
+  (relation :engi-credits-contracts/bridgeAccountLockedUnits
+    (:from :engi-credits-contracts/WrappedEnBridgeAccount)
+    (:to :engi-credits-contracts/EnAccountingUnit)
+    (:foreign-key :engi-credits-contracts/entityId))
 
-  (relation :engi-credit-substrate/bridgeAccountEnReserve
-    (:from :engi-credit-substrate/WrappedEnBridgeAccount)
-    (:to :engi-credit-substrate/EnAccountingUnit)
-    (:foreign-key :engi-credit-substrate/entityId))
+  (relation :engi-credits-contracts/participantBridgeAttestations
+    (:from :engi-credits-contracts/CreditParticipant)
+    (:to :engi-credits-contracts/WrappedEnBridgeAccount)
+    (:foreign-key :engi-credits-contracts/entityId))
 
-  (action :engi-credit-substrate/register-participant-identity
-    (:target :engi-credit-substrate/CreditParticipant)
+  (cross-relation :engi-credits-contracts/engiCreditsContractsToRepositoryAnchor
+    (:from :engi-credits-contracts/CreditParticipant)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :engi-credits-contracts/repositoryAnchorId))
+
+  (cross-relation :engi-credits-contracts/engiCreditsContractsToCanonicalParent
+    (:from :engi-credits-contracts/CreditParticipant)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :engi-credits-contracts/canonicalTargetId))
+
+  (action :engi-credits-contracts/register-participant-identity
+    (:target :engi-credits-contracts/CreditParticipant)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Register a new participant by DID and WebAuthn credential hash; no privileged mint key is assigned."))
+    (:meaning "Registers a new participant identity on the ENGI substrate with a DID and WebAuthn credential, activating the participant for bilateral EN transfers."))
 
-  (action :engi-credit-substrate/create-signed-transfer
-    (:target :engi-credit-substrate/SignedTransferEvent)
+  (action :engi-credits-contracts/create-signed-transfer
+    (:target :engi-credits-contracts/SignedTransferEvent)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Create a bilateral EN transfer event requiring both sender and receiver signatures; (DID, nonce) is consumed once."))
+    (:meaning "Creates a cryptographically signed bilateral transfer event between two participants, enforcing the equal debit/credit invariant and zero-net-supply constitutional boundary."))
 
-  (action :engi-credit-substrate/compute-valueflow-projection
-    (:target :engi-credit-substrate/ValueflowProjection)
+  (action :engi-credits-contracts/record-settlement-checkpoint
+    (:target :engi-credits-contracts/SettlementCheckpoint)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Project a signed transfer event into the Valueflows action behaviour table as a read-only, non-admitting projection."))
+    (:meaning "Records an immutable settlement checkpoint at a given block height, capturing total EN circulation and locked reserve state for audit and replay verification."))
 
-  (action :engi-credit-substrate/record-settlement-checkpoint
-    (:target :engi-credit-substrate/SettlementCheckpoint)
+  (action :engi-credits-contracts/compute-valueflow-projection
+    (:target :engi-credits-contracts/ValueflowProjection)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Record an independently reported reserve checkpoint requiring a disjoint reserve threshold committee."))
+    (:meaning "Computes a read-only valueflow projection from the ws-valueflo-vocabulary action behaviour table seeded by a settlement checkpoint or journal entry."))
 
-  (action :engi-credit-substrate/activate-wrapped-en-bridge
-    (:target :engi-credit-substrate/WrappedEnBridgeAccount)
+  (action :engi-credits-contracts/activate-wrapped-en-bridge
+    (:target :engi-credits-contracts/WrappedEnBridgeAccount)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Activate the FEVM bridge account for WrappedEN ERC-20 representation; deposit/withdrawal attestations require independent bridge threshold committee."))
+    (:meaning "Activates the WrappedEN FEVM/EVM bridge account by locking positive EN into the dedicated bridge reserve and deploying the ERC-20 representation contract."))
+
+  (action :engi-credits-contracts/verify-bridge-attestation
+    (:target :engi-credits-contracts/WrappedEnBridgeAccount)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records an independent bridge threshold committee attestation for a deposit or withdrawal, requiring a disjoint committee from the reserve threshold committee."))
 
 )

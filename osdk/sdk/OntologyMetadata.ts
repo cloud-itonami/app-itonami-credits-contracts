@@ -1,5 +1,5 @@
 export type $ExpectedClientVersion = '2.96.0';
-export const $osdkMetadata = { extraUserAgent: '@itonami/engi-credit-substrate-osdk/1' };
+export const $osdkMetadata = { extraUserAgent: '@itonami/engi-credits-contracts-osdk/1' };
 
 export const $ontologyRid = 'ri.ontology.main.ontology.cloud-itonami-app-itonami-credits-contracts-v1';
 /**

@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-credits-contracts under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,7 +128,7 @@ export const objCreditParticipant = defineObject({
   apiName: "CreditParticipant",
   displayName: "Credit Participant",
   pluralDisplayName: "Credit Participants",
-  description: "An identity (DID) that participates in ENGI mutual-credit exchanges; holds no privileged mint key and has no admin balance.",
+  description: "An identity registered on the ENGI substrate capable of creating and transferring EN accounting units. Participants hold no privileged mint key and are subject to the constitutiona",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -92,12 +136,16 @@ export const objCreditParticipant = defineObject({
     entityId: str(),
     didIdentifier: str(),
     webauthnCredentialHash: str(),
-    enrollmentTimestamp: ts(),
-    activeStatus: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    registrationTimestamp: ts(),
+    identityActive: bool(),
+    participantRole: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -107,20 +155,24 @@ export const objEnAccountingUnit = defineObject({
   apiName: "EnAccountingUnit",
   displayName: "EN Accounting Unit",
   pluralDisplayName: "EN Accounting Units",
-  description: "An integer accounting unit created between participants when a real exchange is signed by both sides; not an ERC-20, has no owner, pays no interest.",
+  description: "An integer accounting unit created between participants when a real exchange is signed by both sides. EN is not an ERC-20, has no owner, pays no interest, and grants no governance",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    enBalance: int(),
-    netSupplyDelta: int(),
-    creationTimestamp: ts(),
+    unitAmount: int(),
+    originatingTransferId: str(),
     lockedReserveAmount: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    lastUpdatedTimestamp: ts(),
+    supplyNeutral: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -130,45 +182,24 @@ export const objSignedTransferEvent = defineObject({
   apiName: "SignedTransferEvent",
   displayName: "Signed Transfer Event",
   pluralDisplayName: "Signed Transfer Events",
-  description: "A cryptographically signed event representing a bilateral EN transfer; both parties sign the same event and (DID, nonce) can be consumed only once.",
+  description: "A cryptographically signed bilateral transfer record that creates an equal debit and credit between two participants, preserving the zero-net-supply constitutional invariant.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    eventNonce: str(),
-    senderDid: str(),
-    receiverDid: str(),
-    enAmount: int(),
-    signatureTimestamp: ts(),
-    endorsementCount: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objValueflowProjection = defineObject({
-  apiName: "ValueflowProjection",
-  displayName: "Valueflow Projection",
-  pluralDisplayName: "Valueflow Projections",
-  description: "A read-only projection of ENGI events into the Valueflows action behaviour table; projection is not admission and does not alter the constitutional boundary.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    flowType: str(),
-    sourceEventId: str(),
-    projectedTimestamp: ts(),
-    immutableFlag: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    senderParticipantId: str(),
+    receiverParticipantId: str(),
+    transferAmount: int(),
+    signatureDigest: str(),
+    signedTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -178,21 +209,51 @@ export const objSettlementCheckpoint = defineObject({
   apiName: "SettlementCheckpoint",
   displayName: "Settlement Checkpoint",
   pluralDisplayName: "Settlement Checkpoints",
-  description: "An independently reported reserve checkpoint requiring a disjoint reserve threshold committee; used for FEVM bridge reserve verification.",
+  description: "An immutable checkpoint recording the state of the ENGI ledger at a specific block height or epoch, used for audit, replay, and cross-chain settlement verification.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    checkpointNonce: str(),
-    reserveThresholdCommitteeHash: str(),
-    totalLockedEn: int(),
+    checkpointHeight: int(),
+    totalEnCirculation: int(),
+    lockedReserveTotal: int(),
     checkpointTimestamp: ts(),
-    verificationStatus: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    checkpointVerified: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objValueflowProjection = defineObject({
+  apiName: "ValueflowProjection",
+  displayName: "Valueflow Projection",
+  pluralDisplayName: "Valueflow Projections",
+  description: "A read-only projection of ENGI valueflows derived from the ws-valueflo-vocabulary action behaviour table. Projection is not admission and does not alter the constitutional boundary",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    projectionSourceId: str(),
+    projectedFlowAmount: dbl(),
+    flowCategory: str(),
+    projectionTimestamp: ts(),
+    projectionIsReadonly: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -202,21 +263,24 @@ export const objWrappedEnBridgeAccount = defineObject({
   apiName: "WrappedEnBridgeAccount",
   displayName: "WrappedEN Bridge Account",
   pluralDisplayName: "WrappedEN Bridge Accounts",
-  description: "A dedicated ENGI bridge account holding positive EN locked for the WrappedEN ERC-20 representation; cannot represent negative balances or mint past reported locked-EN reserve.",
+  description: "A dedicated ENGI bridge account holding positive EN locked for the WrappedEN ERC-20 representation on FEVM/EVM. Deposit and withdrawal attestations require an independent bridge th",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    bridgeAccountDid: str(),
-    erc20TokenAddress: str(),
-    bridgeThresholdCommitteeHash: str(),
-    totalWrappedEn: int(),
-    activationTimestamp: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    bridgeAddress: str(),
+    lockedEnBalance: int(),
+    erc20TotalSupply: int(),
+    bridgeCommitteeThreshold: int(),
+    lastBridgeSyncTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -245,33 +309,10 @@ export const linkParticipantTransferEvents = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkTransferValueflowProjections = defineLink({
-  apiName: "transferValueflowProjections",
+export const linkTransferEnUnits = defineLink({
+  apiName: "transferEnUnits",
   one: {
     object: objSignedTransferEvent,
-    metadata: {
-      apiName: "valueflowProjections",
-      displayName: "valueflowProjections",
-      pluralDisplayName: "valueflowProjections",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objValueflowProjection,
-    metadata: {
-      apiName: "sourceEvent",
-      displayName: "sourceEvent",
-      pluralDisplayName: "sourceEvent",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkParticipantEnUnits = defineLink({
-  apiName: "participantEnUnits",
-  one: {
-    object: objCreditParticipant,
     metadata: {
       apiName: "enUnits",
       displayName: "enUnits",
@@ -282,46 +323,46 @@ export const linkParticipantEnUnits = defineLink({
   toMany: {
     object: objEnAccountingUnit,
     metadata: {
-      apiName: "participant",
-      displayName: "participant",
-      pluralDisplayName: "participant",
+      apiName: "originatingTransfer",
+      displayName: "originatingTransfer",
+      pluralDisplayName: "originatingTransfer",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkCheckpointBridgeAccounts = defineLink({
-  apiName: "checkpointBridgeAccounts",
+export const linkCheckpointSettlementRecords = defineLink({
+  apiName: "checkpointSettlementRecords",
   one: {
     object: objSettlementCheckpoint,
     metadata: {
-      apiName: "bridgeAccounts",
-      displayName: "bridgeAccounts",
-      pluralDisplayName: "bridgeAccounts",
+      apiName: "valueflowProjections",
+      displayName: "valueflowProjections",
+      pluralDisplayName: "valueflowProjections",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objWrappedEnBridgeAccount,
+    object: objValueflowProjection,
     metadata: {
-      apiName: "checkpoint",
-      displayName: "checkpoint",
-      pluralDisplayName: "checkpoint",
+      apiName: "sourceCheckpoint",
+      displayName: "sourceCheckpoint",
+      pluralDisplayName: "sourceCheckpoint",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkBridgeAccountEnReserve = defineLink({
-  apiName: "bridgeAccountEnReserve",
+export const linkBridgeAccountLockedUnits = defineLink({
+  apiName: "bridgeAccountLockedUnits",
   one: {
     object: objWrappedEnBridgeAccount,
     metadata: {
-      apiName: "enReserveUnits",
-      displayName: "enReserveUnits",
-      pluralDisplayName: "enReserveUnits",
+      apiName: "lockedEnUnits",
+      displayName: "lockedEnUnits",
+      pluralDisplayName: "lockedEnUnits",
       visibility: "NORMAL",
     },
   },
@@ -337,17 +378,86 @@ export const linkBridgeAccountEnReserve = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
+export const linkParticipantBridgeAttestations = defineLink({
+  apiName: "participantBridgeAttestations",
+  one: {
+    object: objCreditParticipant,
+    metadata: {
+      apiName: "bridgeAttestations",
+      displayName: "bridgeAttestations",
+      pluralDisplayName: "bridgeAttestations",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objWrappedEnBridgeAccount,
+    metadata: {
+      apiName: "attestingParticipant",
+      displayName: "attestingParticipant",
+      pluralDisplayName: "attestingParticipant",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "engiCreditsContractsToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "engiCreditsContractsGovernedRecords",
+      displayName: "engiCreditsContractsGovernedRecords",
+      pluralDisplayName: "engiCreditsContractsGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCreditParticipant,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "engiCreditsContractsToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "engiCreditsContractsDomainItems",
+      displayName: "engiCreditsContractsDomainItems",
+      pluralDisplayName: "engiCreditsContractsDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCreditParticipant,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
 export const actionRegisterParticipantIdentity = defineCreateObjectAction({
   objectType: objCreditParticipant,
   apiName: "register-participant-identity",
   displayName: "Register Participant Identity",
-  description: "Register a new participant by DID and WebAuthn credential hash; no privileged mint key is assigned.",
+  description: "Registers a new participant identity on the ENGI substrate with a DID and WebAuthn credential, activating the participant for bilateral EN transfers.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     didIdentifier: reqStr(),
     webauthnCredentialHash: reqStr(),
-    enrollmentTimestamp: reqTs(),
+    registrationTimestamp: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -360,32 +470,13 @@ export const actionCreateSignedTransfer = defineCreateObjectAction({
   objectType: objSignedTransferEvent,
   apiName: "create-signed-transfer",
   displayName: "Create Signed Transfer",
-  description: "Create a bilateral EN transfer event requiring both sender and receiver signatures; (DID, nonce) is consumed once.",
+  description: "Creates a cryptographically signed bilateral transfer event between two participants, enforcing the equal debit/credit invariant and zero-net-supply constitutional boundary.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    eventNonce: reqStr(),
-    senderDid: reqStr(),
-    receiverDid: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionComputeValueflowProjection = defineCreateObjectAction({
-  objectType: objValueflowProjection,
-  apiName: "compute-valueflow-projection",
-  displayName: "Compute Valueflow Projection",
-  description: "Project a signed transfer event into the Valueflows action behaviour table as a read-only, non-admitting projection.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    flowType: reqStr(),
-    sourceEventId: reqStr(),
-    projectedTimestamp: reqTs(),
+    senderParticipantId: reqStr(),
+    receiverParticipantId: reqStr(),
+    transferAmount: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -398,13 +489,32 @@ export const actionRecordSettlementCheckpoint = defineCreateObjectAction({
   objectType: objSettlementCheckpoint,
   apiName: "record-settlement-checkpoint",
   displayName: "Record Settlement Checkpoint",
-  description: "Record an independently reported reserve checkpoint requiring a disjoint reserve threshold committee.",
+  description: "Records an immutable settlement checkpoint at a given block height, capturing total EN circulation and locked reserve state for audit and replay verification.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    checkpointNonce: reqStr(),
-    reserveThresholdCommitteeHash: reqStr(),
-    totalLockedEn: reqInt(),
+    checkpointHeight: reqInt(),
+    totalEnCirculation: reqInt(),
+    lockedReserveTotal: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionComputeValueflowProjection = defineCreateObjectAction({
+  objectType: objValueflowProjection,
+  apiName: "compute-valueflow-projection",
+  displayName: "Compute Valueflow Projection",
+  description: "Computes a read-only valueflow projection from the ws-valueflo-vocabulary action behaviour table seeded by a settlement checkpoint or journal entry.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    projectionSourceId: reqStr(),
+    projectedFlowAmount: reqDbl(),
+    flowCategory: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -417,13 +527,32 @@ export const actionActivateWrappedEnBridge = defineCreateObjectAction({
   objectType: objWrappedEnBridgeAccount,
   apiName: "activate-wrapped-en-bridge",
   displayName: "Activate WrappedEN Bridge",
-  description: "Activate the FEVM bridge account for WrappedEN ERC-20 representation; deposit/withdrawal attestations require independent bridge threshold committee.",
+  description: "Activates the WrappedEN FEVM/EVM bridge account by locking positive EN into the dedicated bridge reserve and deploying the ERC-20 representation contract.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    bridgeAccountDid: reqStr(),
-    erc20TokenAddress: reqStr(),
-    bridgeThresholdCommitteeHash: reqStr(),
+    bridgeAddress: reqStr(),
+    lockedEnBalance: reqInt(),
+    erc20TotalSupply: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionVerifyBridgeAttestation = defineCreateObjectAction({
+  objectType: objWrappedEnBridgeAccount,
+  apiName: "verify-bridge-attestation",
+  displayName: "Verify Bridge Attestation",
+  description: "Records an independent bridge threshold committee attestation for a deposit or withdrawal, requiring a disjoint committee from the reserve threshold committee.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    bridgeAddress: reqStr(),
+    lockedEnBalance: reqInt(),
+    erc20TotalSupply: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
