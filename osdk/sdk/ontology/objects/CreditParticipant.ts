@@ -2,7 +2,9 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { SignedTransferEvent } from './SignedTransferEvent.js';
-import type { EnAccountingUnit } from './EnAccountingUnit.js';
+import type { WrappedEnBridgeAccount } from './WrappedEnBridgeAccount.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,20 +20,26 @@ import type {
 
 export namespace CreditParticipant {
   export type PropertyKeys =
-    | 'activeStatus'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'didIdentifier'
     | 'egressPermitted'
-    | 'enrollmentTimestamp'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'identityActive'
+    | 'ontologyVerificationState'
+    | 'participantRole'
+    | 'registrationTimestamp'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest'
     | 'webauthnCredentialHash';
 
   export interface Links {
-    readonly enUnits: EnAccountingUnit.ObjectSet;
+    readonly bridgeAttestations: WrappedEnBridgeAccount.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
     readonly transferEvents: SignedTransferEvent.ObjectSet;
   }
 
@@ -39,9 +47,9 @@ export namespace CreditParticipant {
     /**
      *   property status: active
      *
-     *   display name: 'ActiveStatus'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly activeStatus: $PropType['boolean'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -63,12 +71,6 @@ export namespace CreditParticipant {
     /**
      *   property status: active
      *
-     *   display name: 'EnrollmentTimestamp'
-     */
-    readonly enrollmentTimestamp: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EntityId'
      */
     readonly entityId: $PropType['string'];
@@ -84,6 +86,36 @@ export namespace CreditParticipant {
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'IdentityActive'
+     */
+    readonly identityActive: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ParticipantRole'
+     */
+    readonly participantRole: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RegistrationTimestamp'
+     */
+    readonly registrationTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -132,7 +164,7 @@ export interface CreditParticipant extends $ObjectTypeDefinition {
     strictProps: CreditParticipant.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CreditParticipant';
-    description: 'An identity (DID) that participates in ENGI mutual-credit exchanges; holds no privileged mint key and has no admin balance.';
+    description: 'An identity registered on the ENGI substrate capable of creating and transferring EN accounting units. Participants hold no privileged mint key and are subject to the constitutiona';
     displayName: 'Credit Participant';
     icon: {
       type: 'blueprint';
@@ -141,13 +173,15 @@ export interface CreditParticipant extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      enUnits: $ObjectMetadata.Link<EnAccountingUnit, true>;
+      bridgeAttestations: $ObjectMetadata.Link<WrappedEnBridgeAccount, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
       transferEvents: $ObjectMetadata.Link<SignedTransferEvent, true>;
     };
     pluralDisplayName: '';
@@ -157,9 +191,9 @@ export interface CreditParticipant extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ActiveStatus'
+       *   display name: 'CanonicalTargetId'
        */
-      activeStatus: $PropertyDef<'boolean', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -181,12 +215,6 @@ export interface CreditParticipant extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EnrollmentTimestamp'
-       */
-      enrollmentTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EntityId'
        */
       entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
@@ -202,6 +230,36 @@ export interface CreditParticipant extends $ObjectTypeDefinition {
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'IdentityActive'
+       */
+      identityActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ParticipantRole'
+       */
+      participantRole: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RegistrationTimestamp'
+       */
+      registrationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -11,22 +11,22 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace activateWrappedEnBridge {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    activationTimestamp: {
-      displayName: 'ActivationTimestamp';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
-    bridgeAccountDid: {
-      displayName: 'BridgeAccountDid';
+    bridgeAddress: {
+      displayName: 'BridgeAddress';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    bridgeThresholdCommitteeHash: {
-      displayName: 'BridgeThresholdCommitteeHash';
+    bridgeCommitteeThreshold: {
+      displayName: 'BridgeCommitteeThreshold';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'integer';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -47,11 +47,11 @@ export namespace activateWrappedEnBridge {
       nullable: false;
       type: 'string';
     };
-    erc20TokenAddress: {
-      displayName: 'Erc20TokenAddress';
+    erc20TotalSupply: {
+      displayName: 'Erc20TotalSupply';
       multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'integer';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -65,11 +65,29 @@ export namespace activateWrappedEnBridge {
       nullable: false;
       type: 'string';
     };
-    totalWrappedEn: {
-      displayName: 'TotalWrappedEn';
+    lastBridgeSyncTimestamp: {
+      displayName: 'LastBridgeSyncTimestamp';
       multiplicity: false;
       nullable: true;
+      type: 'timestamp';
+    };
+    lockedEnBalance: {
+      displayName: 'LockedEnBalance';
+      multiplicity: false;
+      nullable: false;
       type: 'integer';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,14 +104,14 @@ export namespace activateWrappedEnBridge {
   };
 
   /**
-   * Activate the FEVM bridge account for WrappedEN ERC-20 representation; deposit/withdrawal attestations require independent bridge threshold committee.
+   * Activates the WrappedEN FEVM/EVM bridge account by locking positive EN into the dedicated bridge reserve and deploying the ERC-20 representation contract.
    */
   export interface Params {
-    readonly activationTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly bridgeAddress: ActionParam.PrimitiveType<'string'>;
 
-    readonly bridgeAccountDid: ActionParam.PrimitiveType<'string'>;
+    readonly bridgeCommitteeThreshold?: ActionParam.PrimitiveType<'integer'> | null;
 
-    readonly bridgeThresholdCommitteeHash: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -101,13 +119,19 @@ export namespace activateWrappedEnBridge {
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
-    readonly erc20TokenAddress: ActionParam.PrimitiveType<'string'>;
+    readonly erc20TotalSupply: ActionParam.PrimitiveType<'integer'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly totalWrappedEn?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly lastBridgeSyncTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly lockedEnBalance: ActionParam.PrimitiveType<'integer'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace activateWrappedEnBridge {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Activate the FEVM bridge account for WrappedEN ERC-20 representation; deposit/withdrawal attestations require independent bridge threshold committee.
+     * Activates the WrappedEN FEVM/EVM bridge account by locking positive EN into the dedicated bridge reserve and deploying the ERC-20 representation contract.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: activateWrappedEnBridge.Params,
@@ -132,29 +156,32 @@ export namespace activateWrappedEnBridge {
 }
 
 /**
- * Activate the FEVM bridge account for WrappedEN ERC-20 representation; deposit/withdrawal attestations require independent bridge threshold committee.
+ * Activates the WrappedEN FEVM/EVM bridge account by locking positive EN into the dedicated bridge reserve and deploying the ERC-20 representation contract.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} [activationTimestamp]
- * @param {ActionParam.PrimitiveType<"string">} bridgeAccountDid
- * @param {ActionParam.PrimitiveType<"string">} bridgeThresholdCommitteeHash
+ * @param {ActionParam.PrimitiveType<"string">} bridgeAddress
+ * @param {ActionParam.PrimitiveType<"integer">} [bridgeCommitteeThreshold]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
- * @param {ActionParam.PrimitiveType<"string">} erc20TokenAddress
+ * @param {ActionParam.PrimitiveType<"integer">} erc20TotalSupply
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"integer">} [totalWrappedEn]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastBridgeSyncTimestamp]
+ * @param {ActionParam.PrimitiveType<"integer">} lockedEnBalance
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface activateWrappedEnBridge extends ActionDefinition<activateWrappedEnBridge.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'activateWrappedEnBridge';
-    description: 'Activate the FEVM bridge account for WrappedEN ERC-20 representation; deposit/withdrawal attestations require independent bridge threshold committee.';
+    description: 'Activates the WrappedEN FEVM/EVM bridge account by locking positive EN into the dedicated bridge reserve and deploying the ERC-20 representation contract.';
     displayName: 'Activate WrappedEN Bridge';
     modifiedEntities: {
       WrappedEnBridgeAccount: {

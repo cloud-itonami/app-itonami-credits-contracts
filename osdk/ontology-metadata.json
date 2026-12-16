@@ -2,7 +2,7 @@
   "actionTypes": {
     "activate-wrapped-en-bridge": {
       "apiName": "activate-wrapped-en-bridge",
-      "description": "Activate the FEVM bridge account for WrappedEN ERC-20 representation; deposit/withdrawal attestations require independent bridge threshold committee.",
+      "description": "Activates the WrappedEN FEVM/EVM bridge account by locking positive EN into the dedicated bridge reserve and deploying the ERC-20 representation contract.",
       "displayName": "Activate WrappedEN Bridge",
       "operations": [
         {
@@ -11,31 +11,31 @@
         }
       ],
       "parameters": {
-        "activationTimestamp": {
+        "bridgeAddress": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "ActivationTimestamp",
+          "displayName": "BridgeAddress",
+          "required": true,
+          "typeClasses": []
+        },
+        "bridgeCommitteeThreshold": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "BridgeCommitteeThreshold",
           "required": false,
           "typeClasses": []
         },
-        "bridgeAccountDid": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "BridgeAccountDid",
-          "required": true,
-          "typeClasses": []
-        },
-        "bridgeThresholdCommitteeHash": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "BridgeThresholdCommitteeHash",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -65,12 +65,12 @@
           "required": true,
           "typeClasses": []
         },
-        "erc20TokenAddress": {
+        "erc20TotalSupply": {
           "dataType": {
-            "type": "string"
+            "type": "integer"
           },
           "description": "",
-          "displayName": "Erc20TokenAddress",
+          "displayName": "Erc20TotalSupply",
           "required": true,
           "typeClasses": []
         },
@@ -136,12 +136,39 @@
             }
           }
         },
-        "totalWrappedEn": {
+        "lastBridgeSyncTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "LastBridgeSyncTimestamp",
+          "required": false,
+          "typeClasses": []
+        },
+        "lockedEnBalance": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "TotalWrappedEn",
+          "displayName": "LockedEnBalance",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -169,7 +196,7 @@
     },
     "compute-valueflow-projection": {
       "apiName": "compute-valueflow-projection",
-      "description": "Project a signed transfer event into the Valueflows action behaviour table as a read-only, non-admitting projection.",
+      "description": "Computes a read-only valueflow projection from the ws-valueflo-vocabulary action behaviour table seeded by a settlement checkpoint or journal entry.",
       "displayName": "Compute Valueflow Projection",
       "operations": [
         {
@@ -178,6 +205,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -232,12 +268,12 @@
             }
           }
         },
-        "flowType": {
+        "flowCategory": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "FlowType",
+          "displayName": "FlowCategory",
           "required": true,
           "typeClasses": []
         },
@@ -276,31 +312,58 @@
             }
           }
         },
-        "immutableFlag": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "ImmutableFlag",
-          "required": false,
-          "typeClasses": []
-        },
-        "projectedTimestamp": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "ProjectedTimestamp",
-          "required": true,
-          "typeClasses": []
-        },
-        "sourceEventId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SourceEventId",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "projectedFlowAmount": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "ProjectedFlowAmount",
           "required": true,
+          "typeClasses": []
+        },
+        "projectionIsReadonly": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "ProjectionIsReadonly",
+          "required": false,
+          "typeClasses": []
+        },
+        "projectionSourceId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ProjectionSourceId",
+          "required": true,
+          "typeClasses": []
+        },
+        "projectionTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ProjectionTimestamp",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -327,7 +390,7 @@
     },
     "create-signed-transfer": {
       "apiName": "create-signed-transfer",
-      "description": "Create a bilateral EN transfer event requiring both sender and receiver signatures; (DID, nonce) is consumed once.",
+      "description": "Creates a cryptographically signed bilateral transfer event between two participants, enforcing the equal debit/credit invariant and zero-net-supply constitutional boundary.",
       "displayName": "Create Signed Transfer",
       "operations": [
         {
@@ -336,6 +399,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -354,39 +426,12 @@
           "required": true,
           "typeClasses": []
         },
-        "enAmount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "EnAmount",
-          "required": false,
-          "typeClasses": []
-        },
-        "endorsementCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "EndorsementCount",
-          "required": false,
-          "typeClasses": []
-        },
         "entityId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
           "displayName": "EntityId",
-          "required": true,
-          "typeClasses": []
-        },
-        "eventNonce": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EventNonce",
           "required": true,
           "typeClasses": []
         },
@@ -452,31 +497,67 @@
             }
           }
         },
-        "receiverDid": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ReceiverDid",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
-        "senderDid": {
+        "receiverParticipantId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SenderDid",
+          "displayName": "ReceiverParticipantId",
           "required": true,
           "typeClasses": []
         },
-        "signatureTimestamp": {
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "senderParticipantId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SenderParticipantId",
+          "required": true,
+          "typeClasses": []
+        },
+        "signatureDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SignatureDigest",
+          "required": false,
+          "typeClasses": []
+        },
+        "signedTimestamp": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "SignatureTimestamp",
+          "displayName": "SignedTimestamp",
           "required": false,
+          "typeClasses": []
+        },
+        "transferAmount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "TransferAmount",
+          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -503,7 +584,7 @@
     },
     "record-settlement-checkpoint": {
       "apiName": "record-settlement-checkpoint",
-      "description": "Record an independently reported reserve checkpoint requiring a disjoint reserve threshold committee.",
+      "description": "Records an immutable settlement checkpoint at a given block height, capturing total EN circulation and locked reserve state for audit and replay verification.",
       "displayName": "Record Settlement Checkpoint",
       "operations": [
         {
@@ -512,12 +593,21 @@
         }
       ],
       "parameters": {
-        "checkpointNonce": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "CheckpointNonce",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "checkpointHeight": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "CheckpointHeight",
           "required": true,
           "typeClasses": []
         },
@@ -527,6 +617,15 @@
           },
           "description": "",
           "displayName": "CheckpointTimestamp",
+          "required": false,
+          "typeClasses": []
+        },
+        "checkpointVerified": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "CheckpointVerified",
           "required": false,
           "typeClasses": []
         },
@@ -619,21 +718,39 @@
             }
           }
         },
-        "reserveThresholdCommitteeHash": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ReserveThresholdCommitteeHash",
-          "required": true,
-          "typeClasses": []
-        },
-        "totalLockedEn": {
+        "lockedReserveTotal": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "TotalLockedEn",
+          "displayName": "LockedReserveTotal",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "totalEnCirculation": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "TotalEnCirculation",
           "required": true,
           "typeClasses": []
         },
@@ -654,15 +771,6 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
-        },
-        "verificationStatus": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "VerificationStatus",
-          "required": false,
-          "typeClasses": []
         }
       },
       "rid": "ri.action.record-settlement-checkpoint",
@@ -670,7 +778,7 @@
     },
     "register-participant-identity": {
       "apiName": "register-participant-identity",
-      "description": "Register a new participant by DID and WebAuthn credential hash; no privileged mint key is assigned.",
+      "description": "Registers a new participant identity on the ENGI substrate with a DID and WebAuthn credential, activating the participant for bilateral EN transfers.",
       "displayName": "Register Participant Identity",
       "operations": [
         {
@@ -679,12 +787,12 @@
         }
       ],
       "parameters": {
-        "activeStatus": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "ActiveStatus",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -715,15 +823,6 @@
           "required": true,
           "typeClasses": []
         },
-        "enrollmentTimestamp": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "EnrollmentTimestamp",
-          "required": true,
-          "typeClasses": []
-        },
         "entityId": {
           "dataType": {
             "type": "string"
@@ -794,6 +893,51 @@
               }
             }
           }
+        },
+        "identityActive": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IdentityActive",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "participantRole": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ParticipantRole",
+          "required": false,
+          "typeClasses": []
+        },
+        "registrationTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "RegistrationTimestamp",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
         },
         "updatedAt": {
           "dataType": {
@@ -825,121 +969,307 @@
       },
       "rid": "ri.action.register-participant-identity",
       "status": "ACTIVE"
+    },
+    "verify-bridge-attestation": {
+      "apiName": "verify-bridge-attestation",
+      "description": "Records an independent bridge threshold committee attestation for a deposit or withdrawal, requiring a disjoint committee from the reserve threshold committee.",
+      "displayName": "Verify Bridge Attestation",
+      "operations": [
+        {
+          "objectTypeApiName": "WrappedEnBridgeAccount",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "bridgeAddress": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "BridgeAddress",
+          "required": true,
+          "typeClasses": []
+        },
+        "bridgeCommitteeThreshold": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "BridgeCommitteeThreshold",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "erc20TotalSupply": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "Erc20TotalSupply",
+          "required": true,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "lastBridgeSyncTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "LastBridgeSyncTimestamp",
+          "required": false,
+          "typeClasses": []
+        },
+        "lockedEnBalance": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "LockedEnBalance",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.verify-bridge-attestation",
+      "status": "ACTIVE"
     }
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-credits-contracts under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "CreditParticipant": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -956,11 +1286,29 @@
           "status": "ACTIVE"
         },
         {
-          "apiName": "enUnits",
+          "apiName": "bridgeAttestations",
           "cardinality": "MANY",
-          "displayName": "enUnits",
-          "linkTypeRid": "ri.CreditParticipant.participant-en-units.EnAccountingUnit",
-          "objectTypeApiName": "EnAccountingUnit",
+          "displayName": "bridgeAttestations",
+          "linkTypeRid": "ri.CreditParticipant.participant-bridge-attestations.WrappedEnBridgeAccount",
+          "objectTypeApiName": "WrappedEnBridgeAccount",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.engi-credits-contracts-to-repository-anchor.CreditParticipant",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.engi-credits-contracts-to-canonical-parent.CreditParticipant",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -968,7 +1316,7 @@
         "aliases": [],
         "apiName": "CreditParticipant",
         "datasources": [],
-        "description": "An identity (DID) that participates in ENGI mutual-credit exchanges; holds no privileged mint key and has no admin balance.",
+        "description": "An identity registered on the ENGI substrate capable of creating and transferring EN accounting units. Participants hold no privileged mint key and are subject to the constitutiona",
         "displayName": "Credit Participant",
         "icon": {
           "color": "#2D72D2",
@@ -978,12 +1326,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "activeStatus": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "ActiveStatus",
-            "rid": "ri.CreditParticipant.activeStatus",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CreditParticipant.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1026,18 +1374,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "enrollmentTimestamp": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "EnrollmentTimestamp",
-            "rid": "ri.CreditParticipant.enrollmentTimestamp",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "entityId": {
             "dataType": {
               "type": "string"
@@ -1068,6 +1404,66 @@
             },
             "displayName": "GovernanceStatus",
             "rid": "ri.CreditParticipant.governanceStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "identityActive": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IdentityActive",
+            "rid": "ri.CreditParticipant.identityActive",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CreditParticipant.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "participantRole": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ParticipantRole",
+            "rid": "ri.CreditParticipant.participantRole",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "registrationTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "RegistrationTimestamp",
+            "rid": "ri.CreditParticipant.registrationTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CreditParticipant.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1120,7 +1516,7 @@
     "EnAccountingUnit": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1129,12 +1525,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "participant",
+          "apiName": "originatingTransfer",
           "cardinality": "ONE",
-          "displayName": "participant",
+          "displayName": "originatingTransfer",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.CreditParticipant.participant-en-units.EnAccountingUnit",
-          "objectTypeApiName": "CreditParticipant",
+          "linkTypeRid": "ri.SignedTransferEvent.transfer-en-units.EnAccountingUnit",
+          "objectTypeApiName": "SignedTransferEvent",
           "status": "ACTIVE"
         },
         {
@@ -1142,7 +1538,7 @@
           "cardinality": "ONE",
           "displayName": "bridgeAccount",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.WrappedEnBridgeAccount.bridge-account-en-reserve.EnAccountingUnit",
+          "linkTypeRid": "ri.WrappedEnBridgeAccount.bridge-account-locked-units.EnAccountingUnit",
           "objectTypeApiName": "WrappedEnBridgeAccount",
           "status": "ACTIVE"
         }
@@ -1151,7 +1547,7 @@
         "aliases": [],
         "apiName": "EnAccountingUnit",
         "datasources": [],
-        "description": "An integer accounting unit created between participants when a real exchange is signed by both sides; not an ERC-20, has no owner, pays no interest.",
+        "description": "An integer accounting unit created between participants when a real exchange is signed by both sides. EN is not an ERC-20, has no owner, pays no interest, and grants no governance",
         "displayName": "EN Accounting Unit",
         "icon": {
           "color": "#2D72D2",
@@ -1161,6 +1557,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.EnAccountingUnit.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1173,36 +1581,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "creationTimestamp": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "CreationTimestamp",
-            "rid": "ri.EnAccountingUnit.creationTimestamp",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "egressPermitted": {
             "dataType": {
               "type": "boolean"
             },
             "displayName": "EgressPermitted",
             "rid": "ri.EnAccountingUnit.egressPermitted",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "enBalance": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "EnBalance",
-            "rid": "ri.EnAccountingUnit.enBalance",
             "status": {
               "type": "active"
             },
@@ -1245,6 +1629,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "lastUpdatedTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "LastUpdatedTimestamp",
+            "rid": "ri.EnAccountingUnit.lastUpdatedTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "lockedReserveAmount": {
             "dataType": {
               "type": "integer"
@@ -1257,12 +1653,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "netSupplyDelta": {
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.EnAccountingUnit.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "originatingTransferId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OriginatingTransferId",
+            "rid": "ri.EnAccountingUnit.originatingTransferId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.EnAccountingUnit.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "supplyNeutral": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "SupplyNeutral",
+            "rid": "ri.EnAccountingUnit.supplyNeutral",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "unitAmount": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "NetSupplyDelta",
-            "rid": "ri.EnAccountingUnit.netSupplyDelta",
+            "displayName": "UnitAmount",
+            "rid": "ri.EnAccountingUnit.unitAmount",
             "status": {
               "type": "active"
             },
@@ -1303,7 +1747,7 @@
     "SettlementCheckpoint": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1312,11 +1756,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "bridgeAccounts",
+          "apiName": "valueflowProjections",
           "cardinality": "MANY",
-          "displayName": "bridgeAccounts",
-          "linkTypeRid": "ri.SettlementCheckpoint.checkpoint-bridge-accounts.WrappedEnBridgeAccount",
-          "objectTypeApiName": "WrappedEnBridgeAccount",
+          "displayName": "valueflowProjections",
+          "linkTypeRid": "ri.SettlementCheckpoint.checkpoint-settlement-records.ValueflowProjection",
+          "objectTypeApiName": "ValueflowProjection",
           "status": "ACTIVE"
         }
       ],
@@ -1324,7 +1768,7 @@
         "aliases": [],
         "apiName": "SettlementCheckpoint",
         "datasources": [],
-        "description": "An independently reported reserve checkpoint requiring a disjoint reserve threshold committee; used for FEVM bridge reserve verification.",
+        "description": "An immutable checkpoint recording the state of the ENGI ledger at a specific block height or epoch, used for audit, replay, and cross-chain settlement verification.",
         "displayName": "Settlement Checkpoint",
         "icon": {
           "color": "#2D72D2",
@@ -1334,12 +1778,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "checkpointNonce": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CheckpointNonce",
-            "rid": "ri.SettlementCheckpoint.checkpointNonce",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SettlementCheckpoint.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "checkpointHeight": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "CheckpointHeight",
+            "rid": "ri.SettlementCheckpoint.checkpointHeight",
             "status": {
               "type": "active"
             },
@@ -1352,6 +1808,18 @@
             },
             "displayName": "CheckpointTimestamp",
             "rid": "ri.SettlementCheckpoint.checkpointTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "checkpointVerified": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "CheckpointVerified",
+            "rid": "ri.SettlementCheckpoint.checkpointVerified",
             "status": {
               "type": "active"
             },
@@ -1418,24 +1886,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "reserveThresholdCommitteeHash": {
+          "lockedReserveTotal": {
             "dataType": {
-              "type": "string"
+              "type": "integer"
             },
-            "displayName": "ReserveThresholdCommitteeHash",
-            "rid": "ri.SettlementCheckpoint.reserveThresholdCommitteeHash",
+            "displayName": "LockedReserveTotal",
+            "rid": "ri.SettlementCheckpoint.lockedReserveTotal",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "totalLockedEn": {
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SettlementCheckpoint.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SettlementCheckpoint.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "totalEnCirculation": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "TotalLockedEn",
-            "rid": "ri.SettlementCheckpoint.totalLockedEn",
+            "displayName": "TotalEnCirculation",
+            "rid": "ri.SettlementCheckpoint.totalEnCirculation",
             "status": {
               "type": "active"
             },
@@ -1465,18 +1957,6 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
-          },
-          "verificationStatus": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "VerificationStatus",
-            "rid": "ri.SettlementCheckpoint.verificationStatus",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
           }
         },
         "rid": "ri.SettlementCheckpoint",
@@ -1488,7 +1968,7 @@
     "SignedTransferEvent": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1506,11 +1986,11 @@
           "status": "ACTIVE"
         },
         {
-          "apiName": "valueflowProjections",
+          "apiName": "enUnits",
           "cardinality": "MANY",
-          "displayName": "valueflowProjections",
-          "linkTypeRid": "ri.SignedTransferEvent.transfer-valueflow-projections.ValueflowProjection",
-          "objectTypeApiName": "ValueflowProjection",
+          "displayName": "enUnits",
+          "linkTypeRid": "ri.SignedTransferEvent.transfer-en-units.EnAccountingUnit",
+          "objectTypeApiName": "EnAccountingUnit",
           "status": "ACTIVE"
         }
       ],
@@ -1518,7 +1998,7 @@
         "aliases": [],
         "apiName": "SignedTransferEvent",
         "datasources": [],
-        "description": "A cryptographically signed event representing a bilateral EN transfer; both parties sign the same event and (DID, nonce) can be consumed only once.",
+        "description": "A cryptographically signed bilateral transfer record that creates an equal debit and credit between two participants, preserving the zero-net-supply constitutional invariant.",
         "displayName": "Signed Transfer Event",
         "icon": {
           "color": "#2D72D2",
@@ -1528,6 +2008,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SignedTransferEvent.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1552,48 +2044,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "enAmount": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "EnAmount",
-            "rid": "ri.SignedTransferEvent.enAmount",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "endorsementCount": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "EndorsementCount",
-            "rid": "ri.SignedTransferEvent.endorsementCount",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "entityId": {
             "dataType": {
               "type": "string"
             },
             "displayName": "EntityId",
             "rid": "ri.SignedTransferEvent.entityId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "eventNonce": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "EventNonce",
-            "rid": "ri.SignedTransferEvent.eventNonce",
             "status": {
               "type": "active"
             },
@@ -1624,36 +2080,84 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "receiverDid": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ReceiverDid",
-            "rid": "ri.SignedTransferEvent.receiverDid",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SignedTransferEvent.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "senderDid": {
+          "receiverParticipantId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SenderDid",
-            "rid": "ri.SignedTransferEvent.senderDid",
+            "displayName": "ReceiverParticipantId",
+            "rid": "ri.SignedTransferEvent.receiverParticipantId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "signatureTimestamp": {
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SignedTransferEvent.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "senderParticipantId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SenderParticipantId",
+            "rid": "ri.SignedTransferEvent.senderParticipantId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "signatureDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SignatureDigest",
+            "rid": "ri.SignedTransferEvent.signatureDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "signedTimestamp": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "SignatureTimestamp",
-            "rid": "ri.SignedTransferEvent.signatureTimestamp",
+            "displayName": "SignedTimestamp",
+            "rid": "ri.SignedTransferEvent.signedTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "transferAmount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "TransferAmount",
+            "rid": "ri.SignedTransferEvent.transferAmount",
             "status": {
               "type": "active"
             },
@@ -1694,7 +2198,7 @@
     "ValueflowProjection": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1703,12 +2207,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "sourceEvent",
+          "apiName": "sourceCheckpoint",
           "cardinality": "ONE",
-          "displayName": "sourceEvent",
+          "displayName": "sourceCheckpoint",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.SignedTransferEvent.transfer-valueflow-projections.ValueflowProjection",
-          "objectTypeApiName": "SignedTransferEvent",
+          "linkTypeRid": "ri.SettlementCheckpoint.checkpoint-settlement-records.ValueflowProjection",
+          "objectTypeApiName": "SettlementCheckpoint",
           "status": "ACTIVE"
         }
       ],
@@ -1716,7 +2220,7 @@
         "aliases": [],
         "apiName": "ValueflowProjection",
         "datasources": [],
-        "description": "A read-only projection of ENGI events into the Valueflows action behaviour table; projection is not admission and does not alter the constitutional boundary.",
+        "description": "A read-only projection of ENGI valueflows derived from the ws-valueflo-vocabulary action behaviour table. Projection is not admission and does not alter the constitutional boundary",
         "displayName": "Valueflow Projection",
         "icon": {
           "color": "#2D72D2",
@@ -1726,6 +2230,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ValueflowProjection.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1774,12 +2290,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "flowType": {
+          "flowCategory": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "FlowType",
-            "rid": "ri.ValueflowProjection.flowType",
+            "displayName": "FlowCategory",
+            "rid": "ri.ValueflowProjection.flowCategory",
             "status": {
               "type": "active"
             },
@@ -1798,36 +2314,72 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "immutableFlag": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "ImmutableFlag",
-            "rid": "ri.ValueflowProjection.immutableFlag",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "projectedTimestamp": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "ProjectedTimestamp",
-            "rid": "ri.ValueflowProjection.projectedTimestamp",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "sourceEventId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SourceEventId",
-            "rid": "ri.ValueflowProjection.sourceEventId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ValueflowProjection.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "projectedFlowAmount": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "ProjectedFlowAmount",
+            "rid": "ri.ValueflowProjection.projectedFlowAmount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "projectionIsReadonly": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "ProjectionIsReadonly",
+            "rid": "ri.ValueflowProjection.projectionIsReadonly",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "projectionSourceId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ProjectionSourceId",
+            "rid": "ri.ValueflowProjection.projectionSourceId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "projectionTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ProjectionTimestamp",
+            "rid": "ri.ValueflowProjection.projectionTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ValueflowProjection.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1868,7 +2420,7 @@
     "WrappedEnBridgeAccount": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1877,20 +2429,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "checkpoint",
-          "cardinality": "ONE",
-          "displayName": "checkpoint",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.SettlementCheckpoint.checkpoint-bridge-accounts.WrappedEnBridgeAccount",
-          "objectTypeApiName": "SettlementCheckpoint",
+          "apiName": "lockedEnUnits",
+          "cardinality": "MANY",
+          "displayName": "lockedEnUnits",
+          "linkTypeRid": "ri.WrappedEnBridgeAccount.bridge-account-locked-units.EnAccountingUnit",
+          "objectTypeApiName": "EnAccountingUnit",
           "status": "ACTIVE"
         },
         {
-          "apiName": "enReserveUnits",
-          "cardinality": "MANY",
-          "displayName": "enReserveUnits",
-          "linkTypeRid": "ri.WrappedEnBridgeAccount.bridge-account-en-reserve.EnAccountingUnit",
-          "objectTypeApiName": "EnAccountingUnit",
+          "apiName": "attestingParticipant",
+          "cardinality": "ONE",
+          "displayName": "attestingParticipant",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.CreditParticipant.participant-bridge-attestations.WrappedEnBridgeAccount",
+          "objectTypeApiName": "CreditParticipant",
           "status": "ACTIVE"
         }
       ],
@@ -1898,7 +2450,7 @@
         "aliases": [],
         "apiName": "WrappedEnBridgeAccount",
         "datasources": [],
-        "description": "A dedicated ENGI bridge account holding positive EN locked for the WrappedEN ERC-20 representation; cannot represent negative balances or mint past reported locked-EN reserve.",
+        "description": "A dedicated ENGI bridge account holding positive EN locked for the WrappedEN ERC-20 representation on FEVM/EVM. Deposit and withdrawal attestations require an independent bridge th",
         "displayName": "WrappedEN Bridge Account",
         "icon": {
           "color": "#2D72D2",
@@ -1908,36 +2460,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "activationTimestamp": {
+          "bridgeAddress": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "ActivationTimestamp",
-            "rid": "ri.WrappedEnBridgeAccount.activationTimestamp",
+            "displayName": "BridgeAddress",
+            "rid": "ri.WrappedEnBridgeAccount.bridgeAddress",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "bridgeAccountDid": {
+          "bridgeCommitteeThreshold": {
             "dataType": {
-              "type": "string"
+              "type": "integer"
             },
-            "displayName": "BridgeAccountDid",
-            "rid": "ri.WrappedEnBridgeAccount.bridgeAccountDid",
+            "displayName": "BridgeCommitteeThreshold",
+            "rid": "ri.WrappedEnBridgeAccount.bridgeCommitteeThreshold",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "bridgeThresholdCommitteeHash": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "BridgeThresholdCommitteeHash",
-            "rid": "ri.WrappedEnBridgeAccount.bridgeThresholdCommitteeHash",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.WrappedEnBridgeAccount.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1980,12 +2532,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "erc20TokenAddress": {
+          "erc20TotalSupply": {
             "dataType": {
-              "type": "string"
+              "type": "integer"
             },
-            "displayName": "Erc20TokenAddress",
-            "rid": "ri.WrappedEnBridgeAccount.erc20TokenAddress",
+            "displayName": "Erc20TotalSupply",
+            "rid": "ri.WrappedEnBridgeAccount.erc20TotalSupply",
             "status": {
               "type": "active"
             },
@@ -2016,12 +2568,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "totalWrappedEn": {
+          "lastBridgeSyncTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "LastBridgeSyncTimestamp",
+            "rid": "ri.WrappedEnBridgeAccount.lastBridgeSyncTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "lockedEnBalance": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "TotalWrappedEn",
-            "rid": "ri.WrappedEnBridgeAccount.totalWrappedEn",
+            "displayName": "LockedEnBalance",
+            "rid": "ri.WrappedEnBridgeAccount.lockedEnBalance",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.WrappedEnBridgeAccount.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.WrappedEnBridgeAccount.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2058,54 +2646,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "engiCreditsContractsGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "engiCreditsContractsGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.engi-credits-contracts-to-repository-anchor.CreditParticipant",
+          "objectTypeApiName": "CreditParticipant",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "engiCreditsContractsDomainItems",
+          "cardinality": "MANY",
+          "displayName": "engiCreditsContractsDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.engi-credits-contracts-to-canonical-parent.CreditParticipant",
+          "objectTypeApiName": "CreditParticipant",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiCreditsContracts",
-    "description": "Ontology for the ENGI decentralised mutual-credit substrate covering EN accounting units, signed transfer events, valueflow projections, settlement checkpoints, and the WrappedEN FEVM bridge.",
-    "displayName": "ENGI Mutual-Credit Ontology",
+    "description": "Ontology for the ENGI decentralised mutual-credit protocol covering EN accounting units, participant identities, signed transfers, settlement checkpoints, valueflow projections, and the WrappedEN FEVM",
+    "displayName": "ENGI Mutual-Credit Substrate",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-credits-contracts-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

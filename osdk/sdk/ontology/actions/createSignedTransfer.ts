@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace createSignedTransfer {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -23,26 +29,8 @@ export namespace createSignedTransfer {
       nullable: false;
       type: 'boolean';
     };
-    enAmount: {
-      displayName: 'EnAmount';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
-    };
-    endorsementCount: {
-      displayName: 'EndorsementCount';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
-    };
     entityId: {
       displayName: 'EntityId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    eventNonce: {
-      displayName: 'EventNonce';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -59,23 +47,47 @@ export namespace createSignedTransfer {
       nullable: false;
       type: 'string';
     };
-    receiverDid: {
-      displayName: 'ReceiverDid';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    receiverParticipantId: {
+      displayName: 'ReceiverParticipantId';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    senderDid: {
-      displayName: 'SenderDid';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    senderParticipantId: {
+      displayName: 'SenderParticipantId';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    signatureTimestamp: {
-      displayName: 'SignatureTimestamp';
+    signatureDigest: {
+      displayName: 'SignatureDigest';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    signedTimestamp: {
+      displayName: 'SignedTimestamp';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
+    };
+    transferAmount: {
+      displayName: 'TransferAmount';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,30 +104,34 @@ export namespace createSignedTransfer {
   };
 
   /**
-   * Create a bilateral EN transfer event requiring both sender and receiver signatures; (DID, nonce) is consumed once.
+   * Creates a cryptographically signed bilateral transfer event between two participants, enforcing the equal debit/credit invariant and zero-net-supply constitutional boundary.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly enAmount?: ActionParam.PrimitiveType<'integer'> | null;
-
-    readonly endorsementCount?: ActionParam.PrimitiveType<'integer'> | null;
-
     readonly entityId: ActionParam.PrimitiveType<'string'>;
-
-    readonly eventNonce: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly receiverDid: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly senderDid: ActionParam.PrimitiveType<'string'>;
+    readonly receiverParticipantId: ActionParam.PrimitiveType<'string'>;
 
-    readonly signatureTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly senderParticipantId: ActionParam.PrimitiveType<'string'>;
+
+    readonly signatureDigest?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly signedTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly transferAmount: ActionParam.PrimitiveType<'integer'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +141,7 @@ export namespace createSignedTransfer {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Create a bilateral EN transfer event requiring both sender and receiver signatures; (DID, nonce) is consumed once.
+     * Creates a cryptographically signed bilateral transfer event between two participants, enforcing the equal debit/credit invariant and zero-net-supply constitutional boundary.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: createSignedTransfer.Params,
@@ -140,30 +156,32 @@ export namespace createSignedTransfer {
 }
 
 /**
- * Create a bilateral EN transfer event requiring both sender and receiver signatures; (DID, nonce) is consumed once.
+ * Creates a cryptographically signed bilateral transfer event between two participants, enforcing the equal debit/credit invariant and zero-net-supply constitutional boundary.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"integer">} [enAmount]
- * @param {ActionParam.PrimitiveType<"integer">} [endorsementCount]
  * @param {ActionParam.PrimitiveType<"string">} entityId
- * @param {ActionParam.PrimitiveType<"string">} eventNonce
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} receiverDid
- * @param {ActionParam.PrimitiveType<"string">} senderDid
- * @param {ActionParam.PrimitiveType<"timestamp">} [signatureTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} receiverParticipantId
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} senderParticipantId
+ * @param {ActionParam.PrimitiveType<"string">} [signatureDigest]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [signedTimestamp]
+ * @param {ActionParam.PrimitiveType<"integer">} transferAmount
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface createSignedTransfer extends ActionDefinition<createSignedTransfer.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'createSignedTransfer';
-    description: 'Create a bilateral EN transfer event requiring both sender and receiver signatures; (DID, nonce) is consumed once.';
+    description: 'Creates a cryptographically signed bilateral transfer event between two participants, enforcing the equal debit/credit invariant and zero-net-supply constitutional boundary.';
     displayName: 'Create Signed Transfer';
     modifiedEntities: {
       SignedTransferEvent: {

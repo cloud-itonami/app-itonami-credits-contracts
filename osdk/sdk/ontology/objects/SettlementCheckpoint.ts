@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { WrappedEnBridgeAccount } from './WrappedEnBridgeAccount.js';
+import type { ValueflowProjection } from './ValueflowProjection.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,36 +17,51 @@ import type {
 
 export namespace SettlementCheckpoint {
   export type PropertyKeys =
-    | 'checkpointNonce'
+    | 'canonicalTargetId'
+    | 'checkpointHeight'
     | 'checkpointTimestamp'
+    | 'checkpointVerified'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'reserveThresholdCommitteeHash'
-    | 'totalLockedEn'
+    | 'lockedReserveTotal'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'totalEnCirculation'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'verificationStatus';
+    | 'validationDigest';
 
   export interface Links {
-    readonly bridgeAccounts: WrappedEnBridgeAccount.ObjectSet;
+    readonly valueflowProjections: ValueflowProjection.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CheckpointNonce'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly checkpointNonce: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CheckpointHeight'
+     */
+    readonly checkpointHeight: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CheckpointTimestamp'
      */
     readonly checkpointTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CheckpointVerified'
+     */
+    readonly checkpointVerified: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -80,15 +95,27 @@ export namespace SettlementCheckpoint {
     /**
      *   property status: active
      *
-     *   display name: 'ReserveThresholdCommitteeHash'
+     *   display name: 'LockedReserveTotal'
      */
-    readonly reserveThresholdCommitteeHash: $PropType['string'] | undefined;
+    readonly lockedReserveTotal: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TotalLockedEn'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly totalLockedEn: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TotalEnCirculation'
+     */
+    readonly totalEnCirculation: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -101,12 +128,6 @@ export namespace SettlementCheckpoint {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'VerificationStatus'
-     */
-    readonly verificationStatus: $PropType['boolean'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -137,7 +158,7 @@ export interface SettlementCheckpoint extends $ObjectTypeDefinition {
     strictProps: SettlementCheckpoint.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SettlementCheckpoint';
-    description: 'An independently reported reserve checkpoint requiring a disjoint reserve threshold committee; used for FEVM bridge reserve verification.';
+    description: 'An immutable checkpoint recording the state of the ENGI ledger at a specific block height or epoch, used for audit, replay, and cross-chain settlement verification.';
     displayName: 'Settlement Checkpoint';
     icon: {
       type: 'blueprint';
@@ -146,13 +167,13 @@ export interface SettlementCheckpoint extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      bridgeAccounts: $ObjectMetadata.Link<WrappedEnBridgeAccount, true>;
+      valueflowProjections: $ObjectMetadata.Link<ValueflowProjection, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,15 +182,27 @@ export interface SettlementCheckpoint extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CheckpointNonce'
+       *   display name: 'CanonicalTargetId'
        */
-      checkpointNonce: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CheckpointHeight'
+       */
+      checkpointHeight: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CheckpointTimestamp'
        */
       checkpointTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CheckpointVerified'
+       */
+      checkpointVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,15 +236,27 @@ export interface SettlementCheckpoint extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ReserveThresholdCommitteeHash'
+       *   display name: 'LockedReserveTotal'
        */
-      reserveThresholdCommitteeHash: $PropertyDef<'string', 'nullable', 'single'>;
+      lockedReserveTotal: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TotalLockedEn'
+       *   display name: 'OntologyVerificationState'
        */
-      totalLockedEn: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TotalEnCirculation'
+       */
+      totalEnCirculation: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -224,12 +269,6 @@ export interface SettlementCheckpoint extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'VerificationStatus'
-       */
-      verificationStatus: $PropertyDef<'boolean', 'nullable', 'single'>;
     };
     rid: 'ri.SettlementCheckpoint';
     status: 'ACTIVE';

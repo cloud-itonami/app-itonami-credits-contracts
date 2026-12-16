@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace computeValueflowProjection {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -35,8 +41,8 @@ export namespace computeValueflowProjection {
       nullable: false;
       type: 'string';
     };
-    flowType: {
-      displayName: 'FlowType';
+    flowCategory: {
+      displayName: 'FlowCategory';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -47,22 +53,40 @@ export namespace computeValueflowProjection {
       nullable: false;
       type: 'string';
     };
-    immutableFlag: {
-      displayName: 'ImmutableFlag';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    projectedFlowAmount: {
+      displayName: 'ProjectedFlowAmount';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
+    };
+    projectionIsReadonly: {
+      displayName: 'ProjectionIsReadonly';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    projectedTimestamp: {
-      displayName: 'ProjectedTimestamp';
+    projectionSourceId: {
+      displayName: 'ProjectionSourceId';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    projectionTimestamp: {
+      displayName: 'ProjectionTimestamp';
+      multiplicity: false;
+      nullable: true;
       type: 'timestamp';
     };
-    sourceEventId: {
-      displayName: 'SourceEventId';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -80,9 +104,11 @@ export namespace computeValueflowProjection {
   };
 
   /**
-   * Project a signed transfer event into the Valueflows action behaviour table as a read-only, non-admitting projection.
+   * Computes a read-only valueflow projection from the ws-valueflo-vocabulary action behaviour table seeded by a settlement checkpoint or journal entry.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -91,15 +117,21 @@ export namespace computeValueflowProjection {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly flowType: ActionParam.PrimitiveType<'string'>;
+    readonly flowCategory: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly immutableFlag?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly projectedTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+    readonly projectedFlowAmount: ActionParam.PrimitiveType<'double'>;
 
-    readonly sourceEventId: ActionParam.PrimitiveType<'string'>;
+    readonly projectionIsReadonly?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly projectionSourceId: ActionParam.PrimitiveType<'string'>;
+
+    readonly projectionTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +141,7 @@ export namespace computeValueflowProjection {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Project a signed transfer event into the Valueflows action behaviour table as a read-only, non-admitting projection.
+     * Computes a read-only valueflow projection from the ws-valueflo-vocabulary action behaviour table seeded by a settlement checkpoint or journal entry.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: computeValueflowProjection.Params,
@@ -124,28 +156,32 @@ export namespace computeValueflowProjection {
 }
 
 /**
- * Project a signed transfer event into the Valueflows action behaviour table as a read-only, non-admitting projection.
+ * Computes a read-only valueflow projection from the ws-valueflo-vocabulary action behaviour table seeded by a settlement checkpoint or journal entry.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"string">} flowType
+ * @param {ActionParam.PrimitiveType<"string">} flowCategory
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [immutableFlag]
- * @param {ActionParam.PrimitiveType<"timestamp">} projectedTimestamp
- * @param {ActionParam.PrimitiveType<"string">} sourceEventId
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"double">} projectedFlowAmount
+ * @param {ActionParam.PrimitiveType<"boolean">} [projectionIsReadonly]
+ * @param {ActionParam.PrimitiveType<"string">} projectionSourceId
+ * @param {ActionParam.PrimitiveType<"timestamp">} [projectionTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface computeValueflowProjection extends ActionDefinition<computeValueflowProjection.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'computeValueflowProjection';
-    description: 'Project a signed transfer event into the Valueflows action behaviour table as a read-only, non-admitting projection.';
+    description: 'Computes a read-only valueflow projection from the ws-valueflo-vocabulary action behaviour table seeded by a settlement checkpoint or journal entry.';
     displayName: 'Compute Valueflow Projection';
     modifiedEntities: {
       ValueflowProjection: {

@@ -4,6 +4,7 @@ export {
   createSignedTransfer,
   recordSettlementCheckpoint,
   registerParticipantIdentity,
+  verifyBridgeAttestation,
 } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
 export {} from './ontology/agents.js';
@@ -13,6 +14,8 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   CreditParticipant,
   EnAccountingUnit,
+  RepositoryAnchor,
+  SekaiShushuDomain,
   SettlementCheckpoint,
   SignedTransferEvent,
   ValueflowProjection,
